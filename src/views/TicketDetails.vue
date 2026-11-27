@@ -83,7 +83,7 @@
                 <h4 class="font-semibold text-green-800 mb-2">Repair Completed</h4>
                 <p class="text-sm text-green-700 mb-4">The technician has finished this repair. The device is ready for customer pickup.</p>
                 <el-button type="success" size="large" @click="checkOutDialogVisible = true">
-                  Process Payment & Checkout
+                  process ticket quote
                 </el-button>
               </el-card>
 
@@ -193,7 +193,7 @@
   </div>
   <template #footer>
     <el-button @click="checkOutDialogVisible = false">Cancel</el-button>
-    <el-button type="success" @click="submitCheckout" :loading="checkOutLoading">Submit & Print Receipt</el-button>
+    <el-button type="success" @click="submitCheckout" :loading="checkOutLoading">Submit</el-button>
   </template>
 </el-dialog>
 </template>
@@ -251,9 +251,9 @@ const consumedMaterials=ref([])
 const loadConsumedMaterials=async()=>{
   try {
     console.log("ticket id",ticketId)
-    const response=await api.get(`/api/tickets/ticket/${ticketId}/consumed`)
+    const response=await api.get(`/api/inventory/ticket/${ticketId}/consumed`)
     consumedMaterials.value=response.data||[]
-    // console.log('consumed materials',consumedMaterials.value.unit_price.toLocaleString())
+    console.log('consumed materials',consumedMaterials.value.unit_price.toLocaleString())
   } catch (error) {
     ElMessage.error("failed to load consumed materials")
   }
@@ -371,14 +371,14 @@ try {
 const submitCheckout=async()=>{
   checkOutLoading.value=true 
   try {
-    await api.patch(`/api/tickets/checkout/${ticketId}`,{
+    await api.patch(`/api/tickets/updateCost/${ticketId}`,{
       laborCost:checkOutForm.value.laborCost,
-      totalAmount:checkOutTotal.value,
-      paymentMethod:checkOutForm.value.paymentMethod
+      totalCost:checkOutTotal.value,
+      
     })
-    ElMessage.success("Payment processed and ticket closed.")
+    ElMessage.success("Ticket cost updated")
     checkOutDialogVisible.value = false
-   router.push(`/receipt/${ticketId}`)
+   
   } catch (error) {
     ElMessage.error("Failed to process checkout.")
   }finally{

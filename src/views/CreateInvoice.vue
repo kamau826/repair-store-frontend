@@ -36,7 +36,7 @@
 
     <!-- 2. Repair Tickets Selection -->
     <div class="mb-8">
-      <h3 class="text-lg font-bold text-gray-800 mb-3 border-b pb-2">1. Select Repair Tickets</h3>
+      <h3 class="text-lg font-bold text-gray-800 mb-3 border-b pb-2">1. Select Repair Tickets for {{ cu }} </h3>
       <el-table 
         :data="unbilledTickets" 
         @selection-change="handleTicketSelection" 
@@ -178,7 +178,7 @@ const fetchUnbilledTickets = async (customerId) => {
   isLoadingTickets.value = true;
   try {
     // Assuming 'Fixed' is the status indicating ready for billing, and payment_status logic is handled via invoices now
-    const response = await api.get(`/api/tickets?customer_id=${customerId}&status=repaired`);
+    const response = await api.get(`/api/tickets?customer_id=${customerId}&status=completed`);
     unbilledTickets.value = response.data ||[];
   } catch (error) {
     console.error('Error fetching tickets:', error);

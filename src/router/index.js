@@ -15,6 +15,9 @@ import MaterialRequestDetails from "../views/MaterialRequestDetails.vue";
 import Receipt from "../views/Receipt.vue";
 import TicketPrint from '../views/TicketPrint.vue'
 import CreateInvoice from "../views/CreateInvoice.vue";
+import invoiceView from "../views/invoiceView.vue";
+import invoice from "../views/invoice.vue";
+
 
 const routes = [
   {
@@ -81,8 +84,8 @@ const routes = [
         component:MaterialRequestDetails
       },
       {
-        path:'/receipt/:id',
-        name:'Receipt',
+        path:'/receipts/:id/print',
+        name:'ReceiptPrint',
         component:Receipt
       },
       {
@@ -92,11 +95,23 @@ const routes = [
         meta:{requiresAuth:true,hideLayout:true}
       },
       {
+      path: '/invoices',
+       name: 'Invoices',
+      component: invoice
+     },
+      {
         path:'invoices/create',
         name:'CreateInvoice',
-        component:CreateInvoice,
+        component:CreateInvoice
         
-      }
+      },
+      {
+        path: '/invoices/:invoiceId/print',
+        name: 'InvoicePrint',
+        component: invoiceView,
+        meta:{hideLayout:true}
+       },
+    
     ],
   },
 ];

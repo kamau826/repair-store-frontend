@@ -3,7 +3,7 @@
     <h1 class="text-2xl font-bold text-gray-800 mb-6">Create New Invoice</h1>
 
     <!-- 1. Invoice Details & Customer Selection -->
-    <div class="grid grid-cols-2 gap-6 mb-8">
+    <div class="grid grid-cols-3 gap-6 mb-8">
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-2">Customer</label>
         <el-select 
@@ -20,7 +20,11 @@
             :value="customer.customer_uuid" 
           />
         </el-select>
+      </div >
+      <div class="p-4 items-center">
+        <el-button>Add new Customer</el-button>
       </div>
+      
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-2">Due Date</label>
         <el-date-picker 
@@ -128,9 +132,7 @@ import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { Delete } from '@element-plus/icons-vue';
 
-import api from '../api/axios'
-
-
+import api from '../api/axios';
 
 const router = useRouter();
 
@@ -146,7 +148,7 @@ const customItems = ref([]);
 
 const invoiceData = reactive({
   customer_id: null,
-  due_date: new Date().toISOString().split('T')[0], // Defaults to today
+  due_date: new Date().toISOString().split('T')[0],
 });
 
 // Initialization
@@ -168,18 +170,17 @@ const fetchCustomers = async () => {
   }
 };
 
-// Fetch tickets specific to the selected customer that haven't been billed yet
+// Fetch unbilled repaired tickets for the selected customer
 const fetchUnbilledTickets = async (customerId) => {
   selectedTickets.value = [];
   unbilledTickets.value = [];
-  
+
   if (!customerId) return;
-  
+
   isLoadingTickets.value = true;
   try {
-    // Assuming 'Fixed' is the status indicating ready for billing, and payment_status logic is handled via invoices now
-    const response = await api.get(`/api/tickets?customer_id=${customerId}&status=completed`);
-    unbilledTickets.value = response.data ||[];
+    const response = await api.get(`/api/tickets?customer_id=${customerId}&status=repaired`);
+    unbilledTickets.value = response.data || [];
   } catch (error) {
     console.error('Error fetching tickets:', error);
     ElMessage.error('Failed to load unbilled tickets.');
@@ -196,7 +197,7 @@ const addCustomItem = () => {
   customItems.value.push({
     description: '',
     quantity: 1,
-    unit_price: 0
+    unit_price: 0,
   });
 };
 
@@ -206,8 +207,14 @@ const removeCustomItem = (index) => {
 
 // Computed Totals
 const subtotal = computed(() => {
-  const ticketsTotal = selectedTickets.value.reduce((sum, ticket) => sum + Number(ticket.estimated_cost || 0), 0);
-  const customTotal = customItems.value.reduce((sum, item) => sum + (Number(item.quantity || 1) * Number(item.unit_price || 0)), 0);
+  const ticketsTotal = selectedTickets.value.reduce(
+    (sum, ticket) => sum + Number(ticket.estimated_cost || 0),
+    0
+  );
+  const customTotal = customItems.value.reduce(
+    (sum, item) => sum + Number(item.quantity || 1) * Number(item.unit_price || 0),
+    0
+  );
   return ticketsTotal + customTotal;
 });
 
@@ -224,42 +231,37 @@ const generateInvoice = async () => {
 
   try {
     const itemsPayload = [
-      ...selectedTickets.value.map(t => ({
+      ...selectedTickets.value.map((t) => ({
         ticket_id: t.ticket_id,
         description: `Repair: ${t.device_model} - ${t.fault_description} (${t.ticket_number})`,
         quantity: 1,
         unit_price: Number(t.estimated_cost),
-        amount: Number(t.estimated_cost)
+        amount: Number(t.estimated_cost),
       })),
-      ...customItems.value.map(c => ({
-        ticket_id: null, // Null for non-repair fees
+      ...customItems.value.map((c) => ({
+        ticket_id: null,
         description: c.description,
         quantity: Number(c.quantity),
         unit_price: Number(c.unit_price),
-        amount: Number(c.quantity) * Number(c.unit_price)
-      }))
+        amount: Number(c.quantity) * Number(c.unit_price),
+      })),
     ];
 
     const payload = {
-      customer_id: invoiceData.customer_id,
+      customer_uuid: invoiceData.customer_id,
       due_date: invoiceData.due_date,
       subtotal: subtotal.value,
       tax_amount: 0,
       discount_amount: 0,
       grand_total: subtotal.value,
-      items: itemsPayload
+      items: itemsPayload,
     };
 
-    const response = await api.post('/invoices', payload);
-    
-    // Extract the returned UUID from the backend to load the print view
+    const response = await api.post('/api/invoices', payload);
     const newInvoiceId = response.data.invoice.invoice_id;
-    
+
     ElMessage.success('Invoice generated successfully!');
-    
-    // Redirect immediately to the print view using the UUID
     router.push(`/invoices/${newInvoiceId}/print`);
-    
   } catch (error) {
     console.error('Error generating invoice:', error);
     ElMessage.error(error.response?.data?.error || 'Failed to generate invoice.');

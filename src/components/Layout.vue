@@ -25,6 +25,11 @@
         <el-menu-item index="/Material-requests">
           <el-icon><Box /></el-icon>
           <span>Material Reqs</span>
+          
+        </el-menu-item>
+            <el-menu-item index="/invoices">
+          <el-icon><Memo /></el-icon>
+          <span>invoices</span>
         </el-menu-item>
         <el-menu-item index="/invoices/create">
           <el-icon><DocumentAdd /></el-icon>
@@ -77,6 +82,7 @@
           <el-icon><Box /></el-icon>
           <span>Material Reqs</span>
         </el-menu-item>
+         
          <el-menu-item index="/invoices/create">
           <el-icon><DocumentAdd /></el-icon>
           <span>invoice/receipt</span>
@@ -94,6 +100,9 @@
           <el-icon><House /></el-icon>
           <span>Facilities</span>
         </el-menu-item>
+        <el-menu-item index="/invoices">
+          <span>fjfjfj</span>
+         </el-menu-item>
       </el-menu>
     </el-drawer>
 
@@ -116,7 +125,7 @@
         </div>
         
         <!-- Right Side: Welcome & Logout -->
-        <div v-if="!route.meta.hideLayout"class="flex items-center gap-3">
+        <div v-if="!route.meta.hideLayout" class="flex items-center gap-3">
           <!-- Hidden on mobile phones (sm and below) -->
           <span  class="text-sm text-gray-600 hidden sm:block truncate max-w-[200px]">
             Welcome, {{ authStore.fullName }}

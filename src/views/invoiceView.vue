@@ -15,7 +15,7 @@
         <div class="flex items-center gap-6">
           <!-- Logo Place: Point the src to where you saved your exported JPEG logo -->
           <img 
-            src="@/assets/logo.jpg" 
+            src="../assets/logo.jpg" 
             alt="Destiny Modern Electronics" 
             class="h-24 w-auto object-contain mix-blend-multiply"
           />
@@ -121,8 +121,10 @@
 </template>
 
 <script setup>
+import { ElMessage } from 'element-plus';
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
+import api from '../api/axios'
 // import api from '@/services/api';
 
 const route = useRoute();
@@ -132,43 +134,47 @@ const invoiceData = ref(null);
 const fetchInvoiceData = async () => {
   loading.value = true;
   try {
-    const invoiceId = route.params.id;
-    // Replace with your actual backend call:
-    // const response = await api.get(`/invoices/${invoiceId}`);
-    // invoiceData.value = response.data;
+    const invoiceId = route.params.invoiceId||route.params.invoiceId;
+    
+    const response = await api.get(`/api/invoices/${invoiceId}`);
+    const data=response.data
+    invoiceData.value = data.invoice 
+      ?{...data.invoice,items:data.items ||[]}
+       :data
     
     // Mock data matching the new enterprise payload structure
-    invoiceData.value = {
-      invoice_number: 'INV-20261110-001',
-      invoice_date: '2026-11-10',
-      due_date: '2026-11-20',
-      customer_name: 'Nairobi Tech Hub (Corporate)',
-      customer_phone: '0712 345 678',
-      customer_address: 'Westlands, Nairobi',
-      subtotal: 14500,
-      tax_amount: 0,
-      discount_amount: 0,
-      grand_total: 14500,
-      items: [
-        {
-          ticket_id: 105,
-          ticket_number: 'KETCT2026102600001',
-          description: 'Repair: 43 inch screen - Lines on screen',
-          quantity: 1,
-          unit_price: 13000,
-          amount: 13000
-        },
-        {
-          ticket_id: null,
-          description: 'Delivery to Westlands',
-          quantity: 1,
-          unit_price: 1500,
-          amount: 1500
-        }
-      ]
-    };
+    // invoiceData.value = {
+    //   invoice_number: 'INV-20261110-001',
+    //   invoice_date: '2026-11-10',
+    //   due_date: '2026-11-20',
+    //   customer_name: 'Nairobi Tech Hub (Corporate)',
+    //   customer_phone: '0712 345 678',
+    //   customer_address: 'Westlands, Nairobi',
+    //   subtotal: 14500,
+    //   tax_amount: 0,
+    //   discount_amount: 0,
+    //   grand_total: 14500,
+    //   items: [
+    //     {
+    //       ticket_id: 105,
+    //       ticket_number: 'KETCT2026102600001',
+    //       description: 'Repair: 43 inch screen - Lines on screen',
+    //       quantity: 1,
+    //       unit_price: 13000,
+    //       amount: 13000
+    //     },
+    //     {
+    //       ticket_id: null,
+    //       description: 'Delivery to Westlands',
+    //       quantity: 1,
+    //       unit_price: 1500,
+    //       amount: 1500
+    //     }
+    //   ]
+    // };
   } catch (error) {
     console.error('Error fetching invoice:', error);
+    ElMessage.error(error.response?.data?.error||'Failed to load invoice')
   } finally {
     loading.value = false;
   }

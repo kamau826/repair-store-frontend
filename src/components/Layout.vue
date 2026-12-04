@@ -82,7 +82,10 @@
           <el-icon><Box /></el-icon>
           <span>Material Reqs</span>
         </el-menu-item>
-         
+          <el-menu-item index="/invoices">
+          <el-icon><Memo /></el-icon>
+          <span>invoices</span>
+        </el-menu-item>
          <el-menu-item index="/invoices/create">
           <el-icon><DocumentAdd /></el-icon>
           <span>invoice/receipt</span>

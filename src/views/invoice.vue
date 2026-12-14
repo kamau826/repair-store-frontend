@@ -80,7 +80,7 @@
          </span>
          </template>
         </el-table-column>
-        <el-table-column label="Actions" width="190" align="center" fixed="right">
+        <el-table-column label="Actions" width="235" align="center" fixed="right">
          <template #default="scope">
          <div class="flex justify-center gap-2">
             <el-button   
@@ -91,6 +91,15 @@
             >
            Pay
             </el-button>
+            <el-button
+                  v-if="Number(scope.row.amount_paid || 0) > 0"
+                  type="warning"
+                  size="small"
+                  plain
+                  @click="openInvoiceReceipts(scope.row)"
+                >
+                  Receipts
+              </el-button>
              <el-button
               type="primary"
               size="small"
@@ -106,7 +115,7 @@
       </el-table>
     </el-card>
   </div>
-  //payment modal
+  <!-- payment modal -->
   <!-- Record Payment Dialog -->
 <el-dialog v-model="paymentDialogVisible" title="Record Invoice Payment" width="440px">
   <div v-if="selectedInvoice" class="mb-4 p-3 bg-gray-50 rounded border text-sm space-y-1">
@@ -131,7 +140,7 @@
       <el-input-number
         v-model="paymentForm.amount"
         :min="1"
-        :max="Number(selectedInvoice?.balance_due ?? selectedInvoice?.grand_total ?? 0)"
+        :max="getBalanceDue(selectedInvoice)"
         class="!w-full"
       />
     </el-form-item>
@@ -168,6 +177,90 @@
     </el-button>
   </template>
 </el-dialog>
+<!-- receipts -->
+ <!-- Invoice Receipts Drawer -->
+<!-- Invoice Receipts Drawer -->
+<el-drawer
+  v-model="receiptsDrawerVisible"
+  :title="`Receipts for ${selectedInvoiceForReceipts?.invoice_number || ''}`"
+  size="560px"
+  style="--el-drawer-bg-color: #ffffff"
+  class="!bg-white"
+>
+  <div class="flex flex-col justify-between h-full bg-white">
+    <div>
+      <!-- Payment Summary Strip -->
+      <div
+        v-if="selectedInvoiceForReceipts"
+        class="grid grid-cols-3 gap-3 mb-4 p-3 bg-gray-50 rounded border border-gray-200 text-sm"
+      >
+        <div>
+          <span class="block text-xs text-gray-500">Invoice Total</span>
+          <span class="font-bold text-gray-800">
+            KES {{ Number(selectedInvoiceForReceipts.grand_total || 0).toLocaleString() }}
+          </span>
+        </div>
+        <div>
+          <span class="block text-xs text-gray-500">Total Paid</span>
+          <span class="font-bold text-green-700">
+            KES {{ Number(selectedInvoiceForReceipts.amount_paid || 0).toLocaleString() }}
+          </span>
+        </div>
+        <div>
+          <span class="block text-xs text-gray-500">Balance Due</span>
+          <span
+            class="font-bold"
+            :class="getBalanceDue(selectedInvoiceForReceipts) > 0 ? 'text-red-600' : 'text-green-700'"
+          >
+            KES {{ getBalanceDue(selectedInvoiceForReceipts).toLocaleString() }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Receipts Table -->
+      <el-table :data="invoiceReceipts" v-loading="loadingInvoiceReceipts" border>
+        <el-table-column prop="receipt_number" label="Receipt #" width="160">
+          <template #default="scope">
+            <span class="font-semibold text-blue-900">{{ scope.row.receipt_number }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="payment_method" label="Method" min-width="115" />
+        <el-table-column label="Amount (KES)" width="130" align="right">
+          <template #default="scope">
+            <span class="font-semibold">
+              {{ Number(scope.row.allocated_amount ?? scope.row.amount ?? 0).toLocaleString() }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="Action" width="85" align="center">
+          <template #default="scope">
+            <el-button
+              type="primary"
+              size="small"
+              plain
+              @click="router.push(`/receipts/${scope.row.payment_uuid}/print`)"
+            >
+              Print
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+
+    <!-- Bottom Action Bar (if balance remains) -->
+    <div
+      v-if="selectedInvoiceForReceipts && getBalanceDue(selectedInvoiceForReceipts) > 0"
+      class="pt-4 mt-4 border-t flex justify-end"
+    >
+      <el-button
+        type="success"
+        @click="receiptsDrawerVisible = false; openPaymentModal(selectedInvoiceForReceipts)"
+      >
+        + Record Balance Payment
+      </el-button>
+    </div>
+  </div>
+</el-drawer>
 </template>
 
 <script setup>
@@ -192,6 +285,26 @@ const paymentForm=ref({
     payment_date:new Date()
 
 })
+const receiptsDrawerVisible = ref(false);
+const loadingInvoiceReceipts = ref(false);
+const selectedInvoiceForReceipts = ref(null);
+const invoiceReceipts = ref([]);
+
+const openInvoiceReceipts = async (invoice) => {
+  selectedInvoiceForReceipts.value = invoice;
+  receiptsDrawerVisible.value = true;
+  loadingInvoiceReceipts.value = true;
+  try {
+    const response = await api.get('/api/payments', {
+      params: { invoice_id: invoice.invoice_id },
+    });
+    invoiceReceipts.value = response.data || [];
+  } catch (error) {
+    ElMessage.error('Failed to load invoice receipts');
+  } finally {
+    loadingInvoiceReceipts.value = false;
+  }
+};
 
 const getCustomerName = (row) => {
   return (
@@ -238,12 +351,18 @@ const fetchInvoices = async () => {
     loading.value = false;
   }
 };
-
+const getBalanceDue=(invoice)=>{
+  if(!invoice) return 0;
+  if(invoice.balance_due!==undefined && invoice.balance_due!==null){
+    return Number(invoice.balance_due)
+  }
+  return Math.max(0,Number(invoice.grand_total|| 0)-Number(invoice.amount_paid||0))
+}
 const openPaymentModal=(invoice)=>{
     selectedInvoice.value=invoice
     console.log(invoicesList.value)
     paymentForm.value={
-        amount:Number(invoice.balance_due??invoice.grand_total??0),
+        amount:getBalanceDue(invoice),
         payment_method:'M-Pesa',
         transaction_reference:'',
         payment_date:new Date()

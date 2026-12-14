@@ -220,7 +220,7 @@ onMounted(() => {
 });
 </script>
 
-<style scoped>
+<style>
 @media print {
   body * {
     visibility: hidden;

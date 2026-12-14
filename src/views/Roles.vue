@@ -7,7 +7,7 @@
 
     <el-card shadow="hover">
       <el-table :data="roles" v-loading="loading" border style="width: 100%">
-        <el-table-column prop="role_id" label="ID" width="80" align="center" />
+        <!-- <el-table-column prop="role_id" label="ID" width="80" align="center" /> -->
         <el-table-column prop="role_name" label="Role Name" width="200" />
         <el-table-column prop="description" label="Description" />
         <el-table-column label="Actions" width="180" align="center">

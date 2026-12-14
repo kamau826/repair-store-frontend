@@ -76,42 +76,45 @@ const routes = [
       {
         path: "/material-requests",
         name: "MaterialRequestsList",
-        component:MaterialRequestList
+        component: MaterialRequestList,
       },
       {
-        path:'material-requests/:id',
-        name:'MaterialRequestsDetails',
-        component:MaterialRequestDetails
+        path: "material-requests/:id",
+        name: "MaterialRequestsDetails",
+        component: MaterialRequestDetails,
       },
       {
-        path:'/receipts/:id/print',
-        name:'ReceiptPrint',
-        component:Receipt
+        path: "/receipts/:id/print",
+        name: "ReceiptPrint",
+        component: Receipt,
       },
       {
-        path:'/tickets/:id/print',
-        name:'TicketPrint',
-        component:TicketPrint,
-        meta:{requiresAuth:true,hideLayout:true}
+        path: "/tickets/:id/print",
+        name: "TicketPrint",
+        component: TicketPrint,
+        meta: { requiresAuth: true, hideLayout: true },
       },
       {
-      path: '/invoices',
-       name: 'Invoices',
-      component: invoice
-     },
-      {
-        path:'invoices/create',
-        name:'CreateInvoice',
-        component:CreateInvoice
-        
+        path: "/invoices",
+        name: "Invoices",
+        component: invoice,
       },
       {
-        path: '/invoices/:invoiceId/print',
-        name: 'InvoicePrint',
+        path: "invoices/create",
+        name: "CreateInvoice",
+        component: CreateInvoice,
+      },
+      {
+        path: "/invoices/:invoiceId/print",
+        name: "InvoicePrint",
         component: invoiceView,
-        meta:{hideLayout:true}
-       },
-    
+        meta: { hideLayout: true },
+      },
+      {
+        path: "/receipts",
+        name: "Receipts",
+        component: () => import("../views/Receipts.vue"),
+      },
     ],
   },
 ];

@@ -241,6 +241,7 @@ const fetchInvoices = async () => {
 
 const openPaymentModal=(invoice)=>{
     selectedInvoice.value=invoice
+    console.log(invoicesList.value)
     paymentForm.value={
         amount:Number(invoice.balance_due??invoice.grand_total??0),
         payment_method:'M-Pesa',
